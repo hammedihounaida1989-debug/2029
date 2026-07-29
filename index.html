@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام توزيع المعلمين والقاعات</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background: #f3f5f7;
+    color: #222;
+}
+
+header {
+    background: #1f2937;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+.container {
+    width: 96%;
+    max-width: 1600px;
+    margin: 20px auto;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+h2 {
+    margin-top: 0;
+    color: #1f2937;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 4px;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-success {
+    background: #16a34a;
+    color: white;
+}
+
+.btn-warning {
+    background: #d97706;
+    color: white;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: white;
+}
+
+.btn-dark {
+    background: #374151;
+    color: white;
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.info-card {
+    background: #f9fafb;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.info-card strong {
+    display: block;
+    font-size: 22px;
+    margin-top: 5px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1000px;
+}
+
+th, td {
+    border: 1px solid #cfd4da;
+    padding: 8px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+th {
+    background: #1f2937;
+    color: white;
+}
+
+td.room {
+    font-weight: bold;
+    background: #eef2f7;
+}
+
+td input,
+td select {
+    width: 100%;
+    min-width: 90px;
+    padding: 8px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    text-align: center;
+    background: white;
+}
+
+.empty {
+    background: #f7f7f7;
+}
+
+.warning {
+    background: #fff3cd !important;
+}
+
+.ok {
+    background: #dcfce7 !important;
+}
+
+.over {
+    background: #fee2e2 !important;
+}
+
+.teacher-table input {
+    width: 100%;
+    padding: 7px;
+}
+
+.chat-box {
+    display: grid;
+    gap: 10px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+#chatResponse {
+    white-space: pre-wrap;
+    background: #f8fafc;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+    min-height: 100px;
+}
+
+.small {
+    color: #666;
+    font-size: 13px;
+}
+
+@media print {
+    button,
+    textarea,
+    .chat-section,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .panel {
+        box-shadow: none;
+        border: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>نظام توزيع المعلمين على القاعات</h1>
+    <div>7 قاعات — الإثنين إلى الجمعة 08:00–17:00 — السبت 08:00–13:00</div>
+</header>
+
+<div class="container">
+
+<!-- معلومات النظام -->
+<div class="panel">
+    <h2>ملخص النظام</h2>
+
+    <div class="info-grid">
+
+        <div class="info-card">
+            عدد القاعات
+            <strong>7</strong>
+        </div>
+
+        <div class="info-card">
+            أيام العمل
+            <strong>6</strong>
+        </div>
+
+        <div class="info-card">
+            طاقة القاعات الأسبوعية
+            <strong>350 ساعة</strong>
+        </div>
+
+        <div class="info-card">
+            ساعات المعلمين المطلوبة
+            <strong>314 ساعة</strong>
+        </div>
+
+        <div class="info-card">
+            السعة المتبقية
+            <strong>36 ساعة</strong>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- أزرار التحكم -->
+<div class="panel no-print">
+
+    <h2>التحكم</h2>
+
+    <button class="btn-primary" onclick="saveData()">
+        💾 حفظ
+    </button>
+
+    <button class="btn-success" onclick="loadData()">
+        ↻ استرجاع
+    </button>
+
+    <button class="btn-warning" onclick="resetData()">
+        إعادة الجدول الأصلي
+    </button>
+
+    <button class="btn-dark" onclick="window.print()">
+        🖨️ طباعة
+    </button>
+
+    <button class="btn-success" onclick="exportCSV()">
+        📥 تصدير CSV
+    </button>
+
+</div>
+
+
+<!-- جدول القاعات -->
+<div class="panel">
+
+<h2>الجدول الأسبوعي حسب القاعات</h2>
+
+<div class="small">
+يمكنك تعديل أي خلية مباشرة بالضغط عليها.
+</div>
+
+<div class="table-wrap">
+
+<table id="scheduleTable">
+
+<thead>
+<tr>
+    <th>اليوم</th>
+    <th>القاعة</th>
+    <th>08:00–10:00</th>
+    <th>10:00–12:00</th>
+    <th>12:00–13:00</th>
+    <th>13:00–15:00</th>
+    <th>15:00–17:00</th>
+</tr>
+</thead>
+
+<tbody id="scheduleBody"></tbody>
+
+</table>
+
+</div>
+</div>
+
+
+<!-- ساعات المعلمين -->
+<div class="panel">
+
+<h2>متابعة ساعات المعلمين</h2>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr>
+    <th>المعلم</th>
+    <th>الساعات المطلوبة</th>
+    <th>الساعات الفعلية</th>
+    <th>الفرق</th>
+    <th>عدد أيام العمل</th>
+    <th>الحالة</th>
+</tr>
+</thead>
+
+<tbody id="teacherStats"></tbody>
+
+</table>
+
+</div>
+</div>
+
+
+<!-- ChatGPT -->
+<div class="panel chat-section">
+
+<h2>🤖 المساعد الذكي — ChatGPT</h2>
+
+<p>
+يمكنك كتابة طلب مثل:
+"أعد توزيع ب1 وب2 بحيث لا يعمل أي منهما يوم السبت،
+وحافظ على مجموع 18 ساعة لكل واحد."
+</p>
+
+<div class="chat-box">
+
+<textarea id="chatPrompt"
+placeholder="اكتب هنا طلب تعديل الجدول..."></textarea>
+
+<button class="btn-primary" onclick="askChatGPT()">
+إرسال إلى ChatGPT
+</button>
+
+<div id="chatResponse">
+ستظهر إجابة ChatGPT هنا.
+</div>
+
+</div>
+
+<p class="small">
+ملاحظة أمنية: لا تضع مفتاح OpenAI API داخل هذا الملف عند نشره على الإنترنت.
+استخدم Backend وسيطاً لحماية المفتاح.
+</p>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   قائمة المعلمين والساعات المطلوبة
+========================================================= */
+
+const teachers = {
+    "ب1": 18,
+    "ب2": 18,
+    "ب3": 18,
+    "ب4": 18,
+    "ب5": 18,
+    "ب6": 20,
+    "ب7": 18,
+    "ب8": 18,
+    "ب9": 18,
+    "ب10": 22,
+    "ب11": 20,
+    "ب12": 18,
+    "ف1": 18,
+    "ف2": 18,
+    "ف3": 18,
+    "ف4": 18,
+    "تح": 18
+};
+
+
+/* =========================================================
+   الأيام والفترات
+========================================================= */
+
+const days = [
+    {
+        name: "الإثنين",
+        slots: [
+            "08:00–10:00",
+            "10:00–12:00",
+            "12:00–13:00",
+            "13:00–15:00",
+            "15:00–17:00"
+        ]
+    },
+    {
+        name: "الثلاثاء",
+        slots: [
+            "08:00–10:00",
+            "10:00–12:00",
+            "12:00–13:00",
+            "13:00–15:00",
+            "15:00–17:00"
+        ]
+    },
+    {
+        name: "الأربعاء",
+        slots: [
+            "08:00–10:00",
+            "10:00–12:00",
+            "12:00–13:00",
+            "13:00–15:00",
+            "15:00–17:00"
+        ]
+    },
+    {
+        name: "الخميس",
+        slots: [
+            "08:00–10:00",
+            "10:00–12:00",
+            "12:00–13:00",
+            "13:00–15:00",
+            "15:00–17:00"
+        ]
+    },
+    {
+        name: "الجمعة",
+        slots: [
+            "08:00–10:00",
+            "10:00–12:00",
+            "12:00–13:00",
+            "13:00–15:00",
+            "15:00–17:00"
+        ]
+    },
+    {
+        name: "السبت",
+        slots: [
+            "08:00–10:00",
+            "10:00–12:00",
+            "12:00–13:00"
+        ]
+    }
+];
+
+
+/* =========================================================
+   البيانات الأصلية
+========================================================= */
+
+const originalSchedule = {
+
+"الإثنين": [
+    ["ب1","ب1","ب1","ب3","ب3"],
+    ["ب7","ب7","ب7","ب4","ب4"],
+    ["ف1","ف1","ف1","ب5","ب5"],
+    ["ف2","ف2","ف2","ب8","ب8"],
+    ["تح","تح","تح","ب12","ب12"],
+    ["ب6","ب6","ب6","",""],
+    ["ب11","ب11","ب11","",""]
+],
+
+"الثلاثاء": [
+    ["ب5","ب5","ب5","ب3","ب3"],
+    ["ب9","ب9","ب9","ب7","ب7"],
+    ["ف4","ف4","ف4","ب8","ب8"],
+    ["ب6","ب6","ب6","ف1","ف1"],
+    ["ب11","ب11","ب11","ف3","ف3"],
+    ["ب1","ب1","","ب10","ب10"],
+    ["ب2","ب2","","",""]
+],
+
+"الأربعاء": [
+    ["ب4","ب4","ب4","ب2","ب2"],
+    ["ب5","ب5","ب5","ب7","ب7"],
+    ["ب12","ب12","ب12","ف1","ف1"],
+    ["ف3","ف3","ف3","ف2","ف2"],
+    ["تح","تح","تح","ف4","ف4"],
+    ["ب6","ب6","ب6","",""],
+    ["ب10","ب10","ب10","",""]
+],
+
+"الخميس": [
+    ["ب1","ب1","ب1","ب5","ب5"],
+    ["ب2","ب2","ب2","ب9","ب9"],
+    ["ب7","ب7","ب7","ف4","ف4"],
+    ["ب8","ب8","ب8","تح","تح"],
+    ["ف2","ف2","ف2","ب10","ب10"],
+    ["ب11","ب11","b11","",""],
+    ["ب4","ب4","","",""]
+],
+
+"الجمعة": [
+    ["ب2","ب2","ب2","ب9","ب9"],
+    ["ب3","ب3","ب3","ب12","ب12"],
+    ["ب4","ب4","ب4","ف2","ف2"],
+    ["ب8","ب8","ب8","ف3","ف3"],
+    ["ف4","ف4","ف4","تح","تح"],
+    ["ب6","ب6","ب6","ب10","ب10"],
+    ["ب1","ب1","","",""]
+],
+
+"السبت": [
+    ["ب3","ب3","ب3"],
+    ["ب9","ب9","ب9"],
+    ["ب12","ب12","ب12"],
+    ["ف1","ف1","ف1"],
+    ["ف3","ف3","ف3"],
+    ["ب11","ب11","ب11"],
+    ["ب10","ب10","ب10"]
+]
+
+};
+
+
+/* =========================================================
+   نسخة العمل
+========================================================= */
+
+let schedule = JSON.parse(JSON.stringify(originalSchedule));
+
+
+/* =========================================================
+   إنشاء الجدول
+========================================================= */
+
+function buildSchedule() {
+
+    const body = document.getElementById("scheduleBody");
+
+    body.innerHTML = "";
+
+    days.forEach(day => {
+
+        const data = schedule[day.name];
+
+        for(let room = 0; room < 7; room++) {
+
+            const tr = document.createElement("tr");
+
+            if(room === 0) {
+
+                const dayCell = document.createElement("td");
+
+                dayCell.rowSpan = 7;
+                dayCell.innerText = day.name;
+
+                tr.appendChild(dayCell);
+            }
+
+            const roomCell = document.createElement("td");
+
+            roomCell.className = "room";
+            roomCell.innerText = "قاعة " + (room + 1);
+
+            tr.appendChild(roomCell);
+
+            const slotCount = day.slots.length;
+
+            for(let slot = 0; slot < 5; slot++) {
+
+                const td = document.createElement("td");
+
+                if(slot >= slotCount) {
+
+                    td.className = "empty";
+                    td.innerText = "—";
+
+                } else {
+
+                    const input = document.createElement("input");
+
+                    input.value = data[room][slot] || "";
+
+                    input.setAttribute(
+                        "data-day",
+                        day.name
+                    );
+
+                    input.setAttribute(
+                        "data-room",
+                        room
+                    );
+
+                    input.setAttribute(
+                        "data-slot",
+                        slot
+                    );
+
+                    input.addEventListener(
+                        "change",
+                        updateScheduleFromInput
+                    );
+
+                    td.appendChild(input);
+                }
+
+                tr.appendChild(td);
+            }
+
+            body.appendChild(tr);
+        }
+
+    });
+
+    updateStats();
+}
+
+
+/* =========================================================
+   تحديث البيانات بعد تعديل خلية
+========================================================= */
+
+function updateScheduleFromInput(event) {
+
+    const input = event.target;
+
+    const day = input.dataset.day;
+    const room = Number(input.dataset.room);
+    const slot = Number(input.dataset.slot);
+
+    schedule[day][room][slot] = input.value.trim();
+
+    updateStats();
+}
+
+
+/* =========================================================
+   حساب الساعات
+========================================================= */
+
+function updateStats() {
+
+    const hours = {};
+
+    const workDays = {};
+
+    Object.keys(teachers).forEach(t => {
+
+        hours[t] = 0;
+        workDays[t] = new Set();
+
+    });
+
+
+    days.forEach(day => {
+
+        const data = schedule[day.name];
+
+        data.forEach(room => {
+
+            room.forEach((teacher, slot) => {
+
+                if(!teacher) return;
+
+                if(!(teacher in teachers)) return;
+
+                let duration = 2;
+
+                if(slot === 2) duration = 1;
+
+                hours[teacher] += duration;
+
+                workDays[teacher].add(day.name);
+
+            });
+
+        });
+
+    });
+
+
+    const tbody = document.getElementById("teacherStats");
+
+    tbody.innerHTML = "";
+
+    Object.keys(teachers).forEach(teacher => {
+
+        const required = teachers[teacher];
+        const actual = hours[teacher];
+        const difference = actual - required;
+        const daysCount = workDays[teacher].size;
+
+        const tr = document.createElement("tr");
+
+        let status = "✔ مطابق";
+        let cls = "ok";
+
+        if(difference !== 0) {
+            status = difference > 0
+                ? "⚠ ساعات زائدة"
+                : "⚠ ساعات ناقصة";
+
+            cls = difference > 0
+                ? "over"
+                : "warning";
+        }
+
+        tr.className = cls;
+
+        tr.innerHTML = `
+            <td><strong>${teacher}</strong></td>
+            <td>${required}</td>
+            <td>${actual}</td>
+            <td>${difference > 0 ? "+" : ""}${difference}</td>
+            <td>${daysCount}</td>
+            <td>${status}</td>
+        `;
+
+        tbody.appendChild(tr);
+
+    });
+
+}
+
+
+/* =========================================================
+   حفظ البيانات
+========================================================= */
+
+function saveData() {
+
+    localStorage.setItem(
+        "teacherSchedule",
+        JSON.stringify(schedule)
+    );
+
+    alert("تم حفظ الجدول بنجاح.");
+}
+
+
+/* =========================================================
+   استرجاع البيانات
+========================================================= */
+
+function loadData() {
+
+    const saved =
+        localStorage.getItem("teacherSchedule");
+
+    if(saved) {
+
+        schedule = JSON.parse(saved);
+
+        buildSchedule();
+
+        alert("تم استرجاع الجدول.");
+
+    } else {
+
+        alert("لا توجد بيانات محفوظة.");
+
+    }
+
+}
+
+
+/* =========================================================
+   إعادة الجدول الأصلي
+========================================================= */
+
+function resetData() {
+
+    if(!confirm("هل تريد إعادة الجدول الأصلي؟")) {
+        return;
+    }
+
+    schedule =
+        JSON.parse(JSON.stringify(originalSchedule));
+
+    buildSchedule();
+
+}
+
+
+/* =========================================================
+   تصدير CSV
+========================================================= */
+
+function exportCSV() {
+
+    let csv =
+        "اليوم,القاعة,08-10,10-12,12-13,13-15,15-17\n";
+
+    days.forEach(day => {
+
+        schedule[day.name].forEach((room, index) => {
+
+            const row = [
+                day.name,
+                "قاعة " + (index + 1),
+                room[0] || "",
+                room[1] || "",
+                room[2] || "",
+                room[3] || "",
+                room[4] || ""
+            ];
+
+            csv += row.join(",") + "\n";
+
+        });
+
+    });
+
+    const blob =
+        new Blob(
+            ["\uFEFF" + csv],
+            {type: "text/csv;charset=utf-8;"}
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const a =
+        document.createElement("a");
+
+    a.href = url;
+    a.download = "جدول_المعلمين.csv";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+/* =========================================================
+   تجهيز بيانات الجدول لإرسالها إلى ChatGPT
+========================================================= */
+
+function getScheduleForAI() {
+
+    return JSON.stringify({
+
+        teachers: teachers,
+
+        schedule: schedule,
+
+        rules: {
+
+            rooms: 7,
+
+            mondayToFriday:
+                "08:00-10:00, 10:00-12:00, 12:00-13:00, 13:00-15:00, 15:00-17:00",
+
+            saturday:
+                "08:00-10:00, 10:00-12:00, 12:00-13:00",
+
+            teacher18Hours:
+                "4 أيام",
+
+            teacher20Hours:
+                "4 أيام",
+
+            teacher22Hours:
+                "5 أيام"
+
+        }
+
+    }, null, 2);
+
+}
+
+
+/* =========================================================
+   ChatGPT
+========================================================= */
+
+async function askChatGPT() {
+
+    const prompt =
+        document.getElementById("chatPrompt").value.trim();
+
+    if(!prompt) {
+
+        alert("اكتب طلبك أولاً.");
+
+        return;
+    }
+
+    const responseBox =
+        document.getElementById("chatResponse");
+
+    responseBox.innerText =
+        "جاري إرسال الطلب...";
+
+
+    const data = {
+
+        message: prompt,
+
+        schedule:
+            getScheduleForAI()
+
+    };
+
+
+    /*
+      هذا المسار يجب أن يكون Backend خاص بك.
+
+      مثال:
+
+      POST /api/chat
+
+      ويقوم الخادم باستدعاء OpenAI API
+      مع مفتاح API محفوظ على الخادم.
+    */
+
+    try {
+
+        const response =
+            await fetch("/api/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body:
+                    JSON.stringify(data)
+
+            });
+
+
+        if(!response.ok) {
+
+            throw new Error(
+                "تعذر الاتصال بالخادم."
+            );
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        responseBox.innerText =
+            result.reply ||
+            "لم تصل إجابة.";
+
+    }
+
+    catch(error) {
+
+        responseBox.innerText =
+            "لم يتم الاتصال بـ ChatGPT.\n\n" +
+            "السبب: " +
+            error.message +
+            "\n\n" +
+            "يمكنك تشغيل الصفحة محلياً وتعديل الجدول بدون الاتصال بالذكاء الاصطناعي.";
+
+    }
+
+}
+
+
+/* =========================================================
+   تشغيل الصفحة
+========================================================= */
+
+buildSchedule();
+
+</script>
+
+</body>
+</html>
